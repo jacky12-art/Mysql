@@ -1,0 +1,364 @@
+CREATE TABLE directors (
+    director_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(40),
+    last_name VARCHAR(40),
+    country VARCHAR(80)
+);
+
+CREATE TABLE movies (
+    movie_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(120),
+    year_released INTEGER,
+    director_id INTEGER,
+    FOREIGN KEY (director_id) REFERENCES directors(director_id)
+);
+INSERT INTO directors (first_name, last_name, country) VALUES
+('Akira', 'Kurosawa', 'Japan'),
+('Jean-Luc', 'Godard', 'Switzerland'),
+('Ingmar', 'Bergman', 'Sweden'),
+('Orson', 'Welles', 'USA'),
+('Alfred', 'Hitchcock', 'USA'),
+('Sergei', 'Eisenstein', 'Russia'),
+('Stanley', 'Kubrick', 'USA'),
+('Martin', 'Scorsese', 'USA'),
+('Spike', 'Lee', 'USA'),
+('Steven', 'Spielberg', 'USA'),
+('Peter', 'Jackson', 'New Zealand'),
+('Alfonso', 'Cuarón', 'Mexico'),
+('Quentin', 'Tarantino', 'USA'),
+('Denis', 'Villeneuve', 'Canada'),
+('Bong', 'Joon-ho', 'South Korea'),
+('Greta', 'Gerwig', 'USA'),
+('Ari', 'Aster', 'USA'),
+('Paul', 'Thomas Anderson', 'USA'),
+('Christopher', 'Nolan', 'USA'),
+('Brad', 'Bird', 'USA');
+
+INSERT INTO movies (title, year_released, director_id) VALUES
+('Rashomon', 1950, 1),
+('Breathless', 1960, 2),
+('The Seventh Seal', 1957, 3),
+('Citizen Kane', 1941, 4),
+('Vertigo', 1958, 5),
+('Battleship Potemkin', 1925, 6),
+('2001: A Space Odyssey', 1968, 7),
+('Taxi Driver', 1976, 8),
+('Do the Right Thing', 1989, 9),
+('Schindler''s List', 1993, 10),
+('The Lord of the Rings: The Fellowship of the Ring', 2001, 11),
+('Roma', 2018, 12),
+('Pulp Fiction', 1994, 13),
+('Dune', 2021, 14),
+('Parasite', 2019, 15),
+('Lady Bird', 2017, 16),
+('Hereditary', 2018, 17),
+('The Master', 2012, 18),
+('Inception', 2010, 19),
+('The Incredibles', 2004, 20);
+SELECT title FROM movies;
+-- QUERY ii: List the title and year of each movie in descending order of year released
+SELECT title, year_released FROM movies ORDER BY year_released DESC;
+-- QUERY iii: List all columns for all directors in ascending alphabetical order 
+-- based on country of asc
+SELECT * FROM directors ORDER BY country ASC;
+
+
+-- QUERY iv: List all columns for all directors ordered by country then 
+SELECT * FROM directors ORDER BY country ASC, last_name ASC;
+
+-- ============================================================================
+-- QUERY v: Insert a new record for Rob Reiner (American film director)
+-- ============================================================================
+INSERT INTO directors (first_name, last_name, country) VALUES
+('Rob', 'Reiner', 'USA');
+
+-- ============================================================================
+-- QUERY vi: SELECT and WHERE to find Rob Reiner's last_name and director_id
+-- ============================================================================
+SELECT last_name, director_id FROM directors WHERE first_name = 'Rob' AND last_name = 'Reiner';
+
+-- ============================================================================
+-- QUERY vii: Insert The Princess Bride movie (1987, directed by Rob Reiner)
+-- ============================================================================
+INSERT INTO movies (title, year_released, director_id) VALUES
+('The Princess Bride', 1987, 21);
+-- Note: Rob Reiner's director_id should be 21 (the newly inserted director)
+
+-- ============================================================================
+-- QUERY viii: INNER JOIN to display movie titles, years released, and director last names
+-- ============================================================================
+SELECT 
+    m.title AS 'Movie Title', 
+    m.year_released AS 'Year Released', 
+    d.last_name AS 'Director Last Name'
+FROM movies m
+INNER JOIN directors d ON m.director_id = d.director_id;
+
+-- ============================================================================
+-- QUERY ix: List all movies with director first and last names, ordered by director's last name
+-- ============================================================================
+SELECT 
+    m.title AS 'Movie Title',
+    d.first_name AS 'Director First Name',
+    d.last_name AS 'Director Last Name'
+FROM movies m
+INNER JOIN directors d ON m.director_id = d.director_id
+ORDER BY d.last_name ASC;
+
+-- ============================================================================
+-- QUERY x: Find the director of The Incredibles using WHERE clause
+-- ============================================================================
+SELECT 
+    d.first_name,
+    d.last_name
+FROM directors d
+WHERE d.director_id = (SELECT director_id FROM movies WHERE title = 'The Incredibles');
+
+-- ============================================================================
+-- QUERY xi: Find the director of Roma using JOIN clause
+-- ============================================================================
+SELECT 
+    d.last_name,
+    d.country
+FROM directors d
+INNER JOIN movies m ON d.director_id = m.director_id
+WHERE m.title = 'Roma';
+
+-- ============================================================================
+-- QUERY xii: Delete a row from movies table and check consequences on directors
+-- ============================================================================
+-- Delete a movie record (example: delete Hereditary)
+DELETE FROM movies WHERE title = 'Hereditary';
+
+-- List all movies to verify deletion
+SELECT * FROM movies;
+
+-- List all directors (directors table remains unchanged - no CASCADE DELETE)
+SELECT * FROM directors;
+
+-- Consequence: The director (Ari Aster) still exists in directors table even though 
+-- their movie was deleted. This demonstrates referential integrity - a director can exist
+-- without associated movies, but a movie cannot exist without a director.
+
+-- ============================================================================
+-- QUERY xiii: Try to delete a director who has movies
+-- ============================================================================
+-- This will fail with a foreign key constraint error if there are movies referencing the director
+DELETE FROM directors WHERE director_id = 11;
+-- Error: Cannot delete or update a parent row: a foreign key constraint fails
+
+-- ============================================================================
+-- QUERY xiv: Using aliases to make column names more readable
+-- ============================================================================
+-- Alias Example 1: Using table aliases in JOIN queries
+SELECT 
+    m.title AS 'Film Name',
+    m.year_released AS 'Release Year',
+    d.last_name AS 'Director'
+FROM movies AS m
+INNER JOIN directors AS d ON m.director_id = d.director_id;
+
+-- Alias Example 2: Using column aliases for better readability
+SELECT 
+    d.first_name AS 'First Name',
+    d.last_name AS 'Last Name',
+    d.country AS 'Country of Origin'
+FROM directors AS d
+ORDER BY d.country ASC;
+
+-- Alias Example 3: Combining table and column aliases
+SELECT 
+    mov.title AS 'Movie Title',
+    dir.first_name AS 'Director First Name',
+    dir.last_name AS 'Director Last Name',
+    mov.year_released AS 'Year'
+FROM movies AS mov
+INNER JOIN directors AS dir ON mov.director_id = dir.director_id
+WHERE mov.year_released > 2000;
+
+-- ============================================================================
+-- QUERY xv: List all movies directed by Peter Jackson
+-- ============================================================================
+SELECT 
+    m.title AS 'Movie Title',
+    m.year_released AS 'Year Released'
+FROM movies m
+INNER JOIN directors d ON m.director_id = d.director_id
+WHERE d.first_name = 'Peter' AND d.last_name = 'Jackson';
+
+-- ============================================================================
+-- QUERY xvi: Add a new column for movie earnings
+-- ============================================================================
+ALTER TABLE movies ADD COLUMN earnings DECIMAL(12, 2);
+
+-- ============================================================================
+-- QUERY xvii: Update earnings for each movie
+-- ============================================================================
+UPDATE movies SET earnings = 11000000 WHERE title = 'Rashomon';
+UPDATE movies SET earnings = 9200000 WHERE title = 'Breathless';
+UPDATE movies SET earnings = 2250000 WHERE title = 'The Seventh Seal';
+UPDATE movies SET earnings = 2450000 WHERE title = 'Citizen Kane';
+UPDATE movies SET earnings = 39000000 WHERE title = 'Vertigo';
+UPDATE movies SET earnings = 10000 WHERE title = 'Battleship Potemkin';
+UPDATE movies SET earnings = 146000000 WHERE title = '2001: A Space Odyssey';
+UPDATE movies SET earnings = 28311489 WHERE title = 'Taxi Driver';
+UPDATE movies SET earnings = 32007905 WHERE title = 'Do the Right Thing';
+UPDATE movies SET earnings = 321200488 WHERE title = 'Schindler''s List';
+UPDATE movies SET earnings = 865000000 WHERE title = 'The Lord of the Rings: The Fellowship of the Ring';
+UPDATE movies SET earnings = 41857833 WHERE title = 'Roma';
+UPDATE movies SET earnings = 213959223 WHERE title = 'Pulp Fiction';
+UPDATE movies SET earnings = 400900000 WHERE title = 'Dune';
+UPDATE movies SET earnings = 263439000 WHERE title = 'Parasite';
+UPDATE movies SET earnings = 78014594 WHERE title = 'Lady Bird';
+UPDATE movies SET earnings = 80000000 WHERE title = 'The Incredibles';
+UPDATE movies SET earnings = 227823578 WHERE title = 'The Master';
+UPDATE movies SET earnings = 839671200 WHERE title = 'Inception';
+UPDATE movies SET earnings = 633000000 WHERE title = 'The Princess Bride';
+
+-- ============================================================================
+-- QUERY xviii: Rank movies by earnings (highest to lowest)
+-- ============================================================================
+SELECT 
+    title AS 'Movie Title',
+    earnings AS 'Earnings ($)',
+    year_released AS 'Year Released'
+FROM movies
+ORDER BY earnings DESC;
+
+-- ============================================================================
+-- QUERY xix: List films that earned above or below a certain amount
+-- ============================================================================
+-- Films that earned above $200 million
+SELECT 
+    title AS 'Movie Title',
+    earnings AS 'Earnings ($)'
+FROM movies
+WHERE earnings > 200000000
+ORDER BY earnings DESC;
+
+-- Films that earned below $50 million
+SELECT 
+    title AS 'Movie Title',
+    earnings AS 'Earnings ($)'
+FROM movies
+WHERE earnings < 50000000
+ORDER BY earnings ASC;
+
+-- ============================================================================
+-- QUERY xx: Using all three logical operators (AND, OR, NOT)
+-- ============================================================================
+-- Example 1: AND operator - movies after 2000 AND earnings > 200 million
+SELECT 
+    title AS 'Movie',
+    year_released AS 'Year',
+    earnings AS 'Earnings'
+FROM movies
+WHERE year_released > 2000 AND earnings > 200000000;
+
+-- Example 2: OR operator - movies directed by Spielberg OR earnings > 500 million
+SELECT 
+    m.title AS 'Movie',
+    d.first_name AS 'Director',
+    m.earnings AS 'Earnings'
+FROM movies m
+INNER JOIN directors d ON m.director_id = d.director_id
+WHERE (d.first_name = 'Steven' AND d.last_name = 'Spielberg') OR m.earnings > 500000000;
+
+-- Example 3: NOT operator - movies NOT directed by Christopher Nolan
+SELECT 
+    m.title AS 'Movie',
+    d.first_name AS 'Director First Name',
+    d.last_name AS 'Director Last Name'
+FROM movies m
+INNER JOIN directors d ON m.director_id = d.director_id
+WHERE NOT (d.first_name = 'Christopher' AND d.last_name = 'Nolan');
+
+-- ============================================================================
+-- PART 2: EMPLOYEE DATABASE
+-- ============================================================================
+
+-- ============================================================================
+-- QUERY 2a: Create employee table with 20 records
+-- ============================================================================
+CREATE TABLE employee (
+    emp_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    emp_name VARCHAR(100) NOT NULL,
+    department VARCHAR(50),
+    job_group VARCHAR(50),
+    salary DECIMAL(10, 2),
+    qualification VARCHAR(100),
+    date_of_birth DATE,
+    date_of_employment DATE
+);
+
+-- Insert 20 employee records
+INSERT INTO employee (emp_name, department, job_group, salary, qualification, date_of_birth, date_of_employment) VALUES
+('John Smith', 'IT', 'Senior Developer', 85000.00, 'BS Computer Science', '1985-03-15', '2015-01-10'),
+('Sarah Johnson', 'HR', 'HR Manager', 72000.00, 'BS Business Administration', '1988-07-22', '2016-05-15'),
+('Michael Brown', 'Sales', 'Sales Executive', 68000.00, 'BS Marketing', '1990-11-30', '2017-03-20'),
+('Emily Davis', 'Finance', 'Accountant', 65000.00, 'BS Accounting', '1992-02-14', '2018-07-08'),
+('David Wilson', 'IT', 'Junior Developer', 55000.00, 'BS Computer Science', '1995-05-25', '2019-09-01'),
+('Jessica Martinez', 'Operations', 'Operations Manager', 70000.00, 'MS Operations Management', '1987-09-10', '2016-02-18'),
+('Robert Garcia', 'Sales', 'Sales Representative', 58000.00, 'BS Marketing', '1993-12-03', '2018-11-12'),
+('Lisa Anderson', 'Finance', 'Finance Analyst', 62000.00, 'BS Finance', '1991-06-17', '2019-01-14'),
+('James Taylor', 'IT', 'System Administrator', 60000.00, 'BS Information Technology', '1989-01-28', '2017-04-05'),
+('Maria Thomas', 'HR', 'Recruiter', 58000.00, 'BS Psychology', '1994-08-19', '2019-06-10'),
+('Charles Lee', 'Operations', 'Operations Associate', 52000.00, 'BS Business', '1996-04-11', '2020-02-03'),
+('Patricia White', 'Sales', 'Regional Manager', 80000.00, 'MBA Business Administration', '1986-10-26', '2014-08-22'),
+('Mark Harris', 'Finance', 'Senior Accountant', 75000.00, 'MS Accounting', '1984-03-09', '2015-09-16'),
+('Jennifer Martin', 'IT', 'Database Administrator', 68000.00, 'BS Computer Science', '1992-07-12', '2018-05-20'),
+('Thomas Clark', 'Operations', 'Quality Manager', 66000.00, 'MS Quality Management', '1988-11-15', '2017-03-08'),
+('Barbara Rodriguez', 'HR', 'Training Specialist', 55000.00, 'BS Education', '1993-05-22', '2019-10-11'),
+('Joseph Lewis', 'Sales', 'Sales Director', 95000.00, 'MBA Marketing', '1982-09-07', '2013-01-14'),
+('Susan Walker', 'Finance', 'Controller', 90000.00, 'MBA Accounting', '1983-02-19', '2014-04-18'),
+('Christopher Hall', 'IT', 'IT Manager', 78000.00, 'MS Computer Science', '1986-06-30', '2016-07-11'),
+('Elizabeth Allen', 'Operations', 'Process Improvement Specialist', 61000.00, 'BS Industrial Engineering', '1991-12-08', '2018-08-15');
+
+-- ============================================================================
+-- QUERY 2b: Display the name, date_of_employment, and department of the 15th employee
+-- ============================================================================
+SELECT 
+    emp_name AS 'Employee Name',
+    date_of_employment AS 'Date of Employment',
+    department AS 'Department'
+FROM employee
+WHERE emp_id = 15;
+
+-- ============================================================================
+-- QUERY 2c: What is the total salary paid to all employees in one month?
+-- ============================================================================
+SELECT 
+    SUM(salary) AS 'Total Monthly Salary ($)'
+FROM employee;
+
+-- ============================================================================
+-- QUERY 2d: Show how to use the logical operator AND on the employee table
+-- ============================================================================
+-- Example 1: Find employees in IT department with salary > 60000
+SELECT 
+    emp_name AS 'Employee Name',
+    department AS 'Department',
+    salary AS 'Salary ($)'
+FROM employee
+WHERE department = 'IT' AND salary > 60000.00;
+
+-- Example 2: Find employees hired after 2018 AND with salary > 65000
+SELECT 
+    emp_name AS 'Employee Name',
+    date_of_employment AS 'Date of Employment',
+    salary AS 'Salary ($)'
+FROM employee
+WHERE YEAR(date_of_employment) >= 2018 AND salary > 65000.00;
+
+-- Example 3: Find employees in Finance department AND with advanced degrees (MS or MBA)
+SELECT 
+    emp_name AS 'Employee Name',
+    department AS 'Department',
+    qualification AS 'Qualification',
+    salary AS 'Salary ($)'
+FROM employee
+WHERE department = 'Finance' AND (qualification LIKE '%MS%' OR qualification LIKE '%MBA%');
+
+-- ============================================================================
+-- End of SQL Script
+-- ============================================================================
